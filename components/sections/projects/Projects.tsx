@@ -204,7 +204,6 @@ interface CreativeImageWork extends CreativeWorkBase {
 interface CreativeVideoWork extends CreativeWorkBase {
     kind: "video"
     videoSource?: string | null
-    thumbnail?: string | null
     captionsSource?: string | null
     introEndSeconds?: number
     fullMovieLink?: string
@@ -227,9 +226,8 @@ function getCreativeImages(work: CreativeImageWork): string[] {
 
 function getCreativeThumbnail(work: CreativeWork): string | undefined {
     if (work.kind === "video") {
-        return typeof work.thumbnail === "string" && work.thumbnail.trim().length > 0
-            ? work.thumbnail
-            : undefined
+        const videoId = getYouTubeVideoId(getVideoSource(work))
+        return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : undefined
     }
 
     return getCreativeImages(work)[0]
@@ -239,6 +237,30 @@ function getVideoSource(work: CreativeVideoWork): string | undefined {
     return typeof work.videoSource === "string" && work.videoSource.trim().length > 0
         ? work.videoSource.trim()
         : undefined
+}
+
+function getYouTubeVideoId(source: string | undefined): string | undefined {
+    if (!source) return undefined
+
+    try {
+        const url = new URL(source)
+        const hostname = url.hostname.replace(/^www\./, "")
+        let videoId: string | null | undefined
+
+        if (hostname === "youtu.be") {
+            videoId = url.pathname.split("/")[1]
+        } else if (hostname === "youtube.com" || hostname === "youtube-nocookie.com") {
+            videoId =
+                url.pathname === "/watch"
+                    ? url.searchParams.get("v")
+                    : url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]
+        }
+
+        return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : undefined
+    } catch (error) {
+        if (error instanceof TypeError) return undefined
+        throw error
+    }
 }
 
 function getVideoCaptionsSource(work: CreativeVideoWork): string | undefined {
@@ -422,19 +444,23 @@ function CreativeWorkCard({
     work: CreativeWork
     onOpen: (work: CreativeWork, aspectRatio: number) => void
 }) {
-    const [aspectRatio, setAspectRatio] = useState(() => getCreativeAspectRatio(work))
-    const thumbnail = getCreativeThumbnail(work)
-    const updateAspectRatio = (width: number, height: number) => {
-        if (width > 0 && height > 0) setAspectRatio(width / height)
-    }
+    const [useFallbackThumbnail, setUseFallbackThumbnail] = useState(false)
+    const [thumbnailUnavailable, setThumbnailUnavailable] = useState(false)
+    const videoThumbnailId =
+        work.kind === "video" ? getYouTubeVideoId(getVideoSource(work)) : undefined
+    const thumbnail = thumbnailUnavailable
+        ? undefined
+        : videoThumbnailId && useFallbackThumbnail
+            ? `https://img.youtube.com/vi/${videoThumbnailId}/hqdefault.jpg`
+            : getCreativeThumbnail(work)
+    const modalAspectRatio = getCreativeAspectRatio(work)
 
     return (
         <article className="creative-card" data-category={work.category}>
             <button
                 type="button"
                 className="creative-card-media creative-card-preview"
-                style={{ aspectRatio }}
-                onClick={() => onOpen(work, aspectRatio)}
+                onClick={() => onOpen(work, modalAspectRatio)}
                 aria-label={`View ${work.title}, ${creativeCategoryLabels[work.category]}`}
             >
                 {thumbnail ? (
@@ -442,15 +468,26 @@ function CreativeWorkCard({
                         src={thumbnail}
                         alt={work.title}
                         fill
+                        unoptimized={work.kind === "video"}
                         loading="lazy"
                         className="creative-card-image"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        onLoad={(event) =>
-                            updateAspectRatio(
-                                event.currentTarget.naturalWidth,
-                                event.currentTarget.naturalHeight,
-                            )
-                        }
+                        onLoad={(event) => {
+                            if (
+                                videoThumbnailId &&
+                                !useFallbackThumbnail &&
+                                event.currentTarget.naturalWidth <= 120
+                            ) {
+                                setUseFallbackThumbnail(true)
+                            }
+                        }}
+                        onError={() => {
+                            if (videoThumbnailId && !useFallbackThumbnail) {
+                                setUseFallbackThumbnail(true)
+                            } else if (videoThumbnailId) {
+                                setThumbnailUnavailable(true)
+                            }
+                        }}
                     />
                 ) : (
                     <span className="creative-placeholder">
@@ -804,7 +841,7 @@ export function Projects() {
                                 <video
                                     className="creative-video-frame"
                                     src={selectedVideoSource}
-                                    poster={selectedWork.thumbnail ?? undefined}
+                                    poster={getCreativeThumbnail(selectedWork)}
                                     controls
                                     autoPlay
                                     onTimeUpdate={(event) => {

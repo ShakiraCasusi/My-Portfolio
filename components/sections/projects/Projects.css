@@ -83,6 +83,11 @@
     outline-offset: 3px;
 }
 
+.creative-gallery {
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+}
+
 .creative-card {
     display: flex;
     flex-direction: column;
@@ -108,7 +113,7 @@
     position: relative;
     display: block;
     width: 100%;
-    min-height: 10rem;
+    aspect-ratio: 4 / 3;
     padding: 0;
     overflow: hidden;
     border: 0;
@@ -119,7 +124,7 @@
 }
 
 .creative-card-image {
-    object-fit: contain;
+    object-fit: cover;
 }
 
 .creative-placeholder {
@@ -177,18 +182,27 @@
 }
 
 .creative-card-title {
+    display: -webkit-box;
     color: #fff;
     font-size: 1.15rem;
     font-weight: 650;
     line-height: 1.35;
     overflow-wrap: anywhere;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .creative-card-description {
+    display: -webkit-box;
+    min-height: 4.8em;
     color: #cbd5e1;
     font-size: 0.925rem;
     line-height: 1.6;
     overflow-wrap: anywhere;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 }
 
 .creative-full-movie-link {
