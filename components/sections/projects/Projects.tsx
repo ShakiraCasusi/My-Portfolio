@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import {
     ArrowUpRight,
@@ -20,13 +20,23 @@ type ProjectMark =
     | { label: string; devicon: string }
     | { label: string; icon: LucideIcon }
 
+const developmentFilters = [
+    "All",
+    "Web Development",
+    "Data Analytics & IoT",
+    "UI/UX & Interactive",
+] as const
+
+type DevelopmentFilter = Exclude<(typeof developmentFilters)[number], "All">
+
 interface Project {
     id: string
     title: string
     category: string
+    filterGroup: DevelopmentFilter
     description: string
-    image: string
-    imageAlt: string
+    image?: string
+    imageAlt?: string
     marks: ProjectMark[]
     viewLink?: string
 }
@@ -34,12 +44,13 @@ interface Project {
 const projects: Project[] = [
     {
         id: "roki",
-        title: "Roki",
+        title: "Rookie",
         category: "Web Development",
+        filterGroup: "Web Development",
         description:
             "A personal web development project built to practice front-end fundamentals, layout structuring, and responsive design.",
-        image: "/pictures/ROKI.png",
-        imageAlt: "Roki student planner and focus dashboard",
+        image: "/pictures/development-and-analytics/ROKI.png",
+        imageAlt: "Rookie student planner and focus dashboard",
         marks: [
             { label: "Offline-ready", icon: WifiOff },
             { label: "Grade tracking", icon: ChartNoAxesCombined },
@@ -52,9 +63,10 @@ const projects: Project[] = [
         id: "air-quality-ncr",
         title: "Air Quality, NCR PH 2025",
         category: "Data Analytics",
+        filterGroup: "Data Analytics & IoT",
         description:
             "A collaborative academic report analyzing 2025 air quality trends across the National Capital Region through structured data visualization.",
-        image: "/pictures/AIR Quality NCR.png",
+        image: "/pictures/development-and-analytics/AIR Quality NCR.png",
         imageAlt: "Air Quality NCR dashboard showing PM2.5 trends and regional patterns",
         marks: [{ label: "Tableau", icon: ChartNoAxesCombined }],
     },
@@ -62,9 +74,10 @@ const projects: Project[] = [
         id: "climate-ready-philippines",
         title: "Climate Ready Philippines",
         category: "Visual Design",
+        filterGroup: "UI/UX & Interactive",
         description:
             "An academic web design project focused on visual storytelling and climate awareness, conceptualized and designed using Canva.",
-        image: "/pictures/Climate Ready PH.png",
+        image: "/pictures/development-and-analytics/Climate Ready PH.png",
         imageAlt: "Climate Ready Philippines website homepage",
         marks: [{ label: "Canva", devicon: "devicon-canva-plain" }],
         viewLink: "https://shakiracasusi.my.canva.site/climate-ready-philippines",
@@ -73,9 +86,10 @@ const projects: Project[] = [
         id: "reread",
         title: "Re;Read",
         category: "Web Development",
+        filterGroup: "Web Development",
         description:
             "An academic web application project developed to apply core software development concepts in a functional, user-friendly platform.",
-        image: "/pictures/ReRead.png",
+        image: "/pictures/development-and-analytics/ReRead.png",
         imageAlt: "Re;Read online bookstore homepage",
         marks: [
             { label: "HTML", devicon: "devicon-html5-plain" },
@@ -90,9 +104,10 @@ const projects: Project[] = [
         id: "iot-logistics",
         title: "IoT Logistics Monitoring Dashboard",
         category: "IoT / System Prototype",
+        filterGroup: "Data Analytics & IoT",
         description:
             "A collaborative group project featuring a real-time monitoring dashboard designed for smart logistics tracking and IoT data visualization.",
-        image: "/pictures/IoT Logistics Monitoring Dashboard.png",
+        image: "/pictures/development-and-analytics/IoT Logistics Monitoring Dashboard.png",
         imageAlt: "IoT logistics dashboard showing temperature, humidity, and shock readings",
         marks: [
             { label: "HTML", devicon: "devicon-html5-plain" },
@@ -104,13 +119,24 @@ const projects: Project[] = [
         id: "motorph-sales",
         title: "MotorPH Sales Dashboard",
         category: "Data Analytics",
+        filterGroup: "Data Analytics & IoT",
         description:
             "An individual academic project showcasing sales performance metrics and business insights through an interactive analytics dashboard.",
-        image: "/pictures/MotorPH Sales Dashboard.png",
+        image: "/pictures/development-and-analytics/MotorPH Sales Dashboard.png",
         imageAlt: "MotorPH sales dashboard with key metrics and sales trends",
         marks: [{ label: "Google Sheets", icon: FileSpreadsheet }],
         viewLink:
             "https://docs.google.com/spreadsheets/d/e/2PACX-1vSf9pdXIjBNbttqoG829u0XZzaPNQqXeIEwKgjyYjB6lwPS9koRdJUu9Y49x0GrBO3Pr1BWozHYusx7/pubhtml?gid=33346753&single=true",
+    },
+    {
+        id: "artsteps-virtual-exhibit",
+        title: "Artsteps Virtual Exhibit",
+        category: "UI/UX & Interactive",
+        filterGroup: "UI/UX & Interactive",
+        description:
+            "An interactive virtual exhibition created with Artsteps. Add a screenshot of the exhibit to complete this project card.",
+        imageAlt: "Artsteps virtual exhibition preview",
+        marks: [{ label: "Artsteps", icon: ImageIcon }],
     },
 ]
 
@@ -131,14 +157,14 @@ interface CreativeWork {
 }
 
 // Replace each `image` value with a path to your artwork when you add it.
-// Keep pubmats, tarpaulins, and commissions in their matching public/assets folders.
+// Add artwork under public/pictures/creative-and-multimedia/ and set image to its /pictures/... URL.
 const creativeWorks: CreativeWork[] = [
     {
         id: "pubmat-01",
         title: "School Pubmat 01",
         category: "School Pubmats",
         description: "Add a short description of this 2024 school publication design.",
-        folder: "assets/creative/pubmats/",
+        folder: "pictures/creative-and-multimedia/pubmats/",
         kind: "image",
     },
     {
@@ -146,7 +172,7 @@ const creativeWorks: CreativeWork[] = [
         title: "School Pubmat 02",
         category: "School Pubmats",
         description: "Add a short description of this 2024 school publication design.",
-        folder: "assets/creative/pubmats/",
+        folder: "pictures/creative-and-multimedia/pubmats/",
         kind: "image",
     },
     {
@@ -154,7 +180,7 @@ const creativeWorks: CreativeWork[] = [
         title: "Tarpaulin Design 01",
         category: "Tarpaulin Designs",
         description: "Add a short description of this 2024 institutional tarpaulin.",
-        folder: "assets/creative/tarpaulins/",
+        folder: "pictures/creative-and-multimedia/tarpaulins/",
         kind: "image",
     },
     {
@@ -162,7 +188,7 @@ const creativeWorks: CreativeWork[] = [
         title: "Tarpaulin Design 02",
         category: "Tarpaulin Designs",
         description: "Add a short description of this 2024 institutional tarpaulin.",
-        folder: "assets/creative/tarpaulins/",
+        folder: "pictures/creative-and-multimedia/tarpaulins/",
         kind: "image",
     },
     {
@@ -170,7 +196,7 @@ const creativeWorks: CreativeWork[] = [
         title: "Commission 01",
         category: "Commissions",
         description: "Add a short description of this 2024 commissioned artwork.",
-        folder: "assets/creative/commissions/",
+        folder: "pictures/creative-and-multimedia/commissions/",
         kind: "image",
     },
     {
@@ -178,7 +204,7 @@ const creativeWorks: CreativeWork[] = [
         title: "Commission 02",
         category: "Commissions",
         description: "Add a short description of this 2024 commissioned artwork.",
-        folder: "assets/creative/commissions/",
+        folder: "pictures/creative-and-multimedia/commissions/",
         kind: "image",
     },
     {
@@ -186,7 +212,7 @@ const creativeWorks: CreativeWork[] = [
         title: "School Movie Project — Intro",
         category: "Video",
         description: "A short intro preview of the 2024 school movie project.",
-        folder: "assets/creative/video/",
+        folder: "pictures/creative-and-multimedia/videos/",
         kind: "video",
     },
 ]
@@ -208,13 +234,21 @@ function ProjectCard({ project }: { project: Project }) {
     return (
         <article className="project-card group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950/75 shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1 hover:border-orange-400/30 hover:shadow-orange-950/20">
             <div className="relative aspect-video overflow-hidden bg-[#080611]">
-                <Image
-                    src={project.image}
-                    alt={project.imageAlt}
-                    fill
-                    className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
+                {project.image ? (
+                    <Image
+                        src={project.image}
+                        alt={project.imageAlt ?? project.title}
+                        fill
+                        className="object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                ) : (
+                    <div className="project-image-placeholder">
+                        <ImageIcon size={34} aria-hidden="true" />
+                        <span>{project.title}</span>
+                        <small>Screenshot: public/pictures/development-and-analytics/</small>
+                    </div>
+                )}
                 <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-xs font-medium text-orange-200 backdrop-blur-md">
                     {project.category}
                 </span>
@@ -276,8 +310,18 @@ function ProjectCard({ project }: { project: Project }) {
 
 export function Projects() {
     const [activeSection, setActiveSection] = useState<"development" | "creative">("development")
+    const [activeDevelopmentFilter, setActiveDevelopmentFilter] =
+        useState<(typeof developmentFilters)[number]>("All")
+    const [isProjectGridFiltering, setIsProjectGridFiltering] = useState(false)
     const [activeFilter, setActiveFilter] = useState<(typeof creativeFilters)[number]>("All")
     const [selectedWork, setSelectedWork] = useState<CreativeWork | null>(null)
+    const filterTimeout = useRef<number | null>(null)
+
+    useEffect(() => {
+        return () => {
+            if (filterTimeout.current !== null) window.clearTimeout(filterTimeout.current)
+        }
+    }, [])
 
     useEffect(() => {
         if (!selectedWork) return
@@ -299,6 +343,27 @@ export function Projects() {
     const filteredWorks = creativeWorks.filter(
         (work) => activeFilter === "All" || work.category === activeFilter,
     )
+    const filteredProjects = projects.filter(
+        (project) =>
+            activeDevelopmentFilter === "All" || project.filterGroup === activeDevelopmentFilter,
+    )
+    const handleDevelopmentFilter = (filter: (typeof developmentFilters)[number]) => {
+        if (filterTimeout.current !== null) {
+            window.clearTimeout(filterTimeout.current)
+            filterTimeout.current = null
+        }
+        if (filter === activeDevelopmentFilter) {
+            setIsProjectGridFiltering(false)
+            return
+        }
+
+        setIsProjectGridFiltering(true)
+        filterTimeout.current = window.setTimeout(() => {
+            setActiveDevelopmentFilter(filter)
+            setIsProjectGridFiltering(false)
+            filterTimeout.current = null
+        }, 120)
+    }
 
     return (
         <section
@@ -334,16 +399,34 @@ export function Projects() {
                         onClick={() => setActiveSection("creative")}
                         className={`projects-tab${activeSection === "creative" ? " is-active" : ""}`}
                     >
-                        Creative &amp; Multimedia (2024)
+                        Creative &amp; Multimedia
                     </button>
                 </div>
 
                 {activeSection === "development" ? (
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {projects.map((project) => (
-                            <ProjectCard key={project.id} project={project} />
-                        ))}
-                    </div>
+                    <>
+                        <div className="projects-filters mb-7" role="group" aria-label="Filter development projects">
+                            {developmentFilters.map((filter) => (
+                                <button
+                                    key={filter}
+                                    type="button"
+                                    aria-pressed={activeDevelopmentFilter === filter}
+                                    onClick={() => handleDevelopmentFilter(filter)}
+                                    className={`projects-filter${activeDevelopmentFilter === filter ? " is-active" : ""}`}
+                                >
+                                    {filter}
+                                </button>
+                            ))}
+                        </div>
+                        <div
+                            className={`development-project-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3${isProjectGridFiltering ? " is-filtering" : ""}`}
+                            aria-live="polite"
+                        >
+                            {filteredProjects.map((project) => (
+                                <ProjectCard key={project.id} project={project} />
+                            ))}
+                        </div>
+                    </>
                 ) : (
                     <div>
                         <div className="projects-filters mb-7" role="group" aria-label="Filter creative work">

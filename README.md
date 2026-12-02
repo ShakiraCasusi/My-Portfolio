@@ -54,6 +54,8 @@ A modern personal portfolio built with **Next.js 14** (App Router), **Tailwind C
 ├── public/
 │   ├── assets/                       # 3D models and assets
 │   └── pictures/                     # Portfolio images
+│       ├── development-and-analytics/
+│       └── creative-and-multimedia/
 ├── package.json
 ├── tsconfig.json
 ├── tailwind.config.ts
