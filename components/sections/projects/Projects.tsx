@@ -1,15 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import {
     ArrowUpRight,
     CalendarDays,
     ChartNoAxesCombined,
-    ChevronDown,
     FileSpreadsheet,
+    Image as ImageIcon,
+    Play,
     Target,
     WifiOff,
+    X,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import "./Projects.css"
@@ -112,16 +114,97 @@ const projects: Project[] = [
     },
 ]
 
-const featuredProjects = projects.slice(0, 3)
-const additionalProjects = projects.slice(3)
+type CreativeCategory =
+    | "School Pubmats"
+    | "Tarpaulin Designs"
+    | "Commissions"
+    | "Video"
 
-function ProjectCard({
-    project,
-    linkTabIndex = 0,
-}: {
-    project: Project
-    linkTabIndex?: number
-}) {
+interface CreativeWork {
+    id: string
+    title: string
+    category: CreativeCategory
+    description: string
+    folder: string
+    image?: string
+    kind: "image" | "video"
+}
+
+// Replace each `image` value with a path to your artwork when you add it.
+// Keep pubmats, tarpaulins, and commissions in their matching public/assets folders.
+const creativeWorks: CreativeWork[] = [
+    {
+        id: "pubmat-01",
+        title: "School Pubmat 01",
+        category: "School Pubmats",
+        description: "Add a short description of this 2024 school publication design.",
+        folder: "assets/creative/pubmats/",
+        kind: "image",
+    },
+    {
+        id: "pubmat-02",
+        title: "School Pubmat 02",
+        category: "School Pubmats",
+        description: "Add a short description of this 2024 school publication design.",
+        folder: "assets/creative/pubmats/",
+        kind: "image",
+    },
+    {
+        id: "tarpaulin-01",
+        title: "Tarpaulin Design 01",
+        category: "Tarpaulin Designs",
+        description: "Add a short description of this 2024 institutional tarpaulin.",
+        folder: "assets/creative/tarpaulins/",
+        kind: "image",
+    },
+    {
+        id: "tarpaulin-02",
+        title: "Tarpaulin Design 02",
+        category: "Tarpaulin Designs",
+        description: "Add a short description of this 2024 institutional tarpaulin.",
+        folder: "assets/creative/tarpaulins/",
+        kind: "image",
+    },
+    {
+        id: "commission-01",
+        title: "Commission 01",
+        category: "Commissions",
+        description: "Add a short description of this 2024 commissioned artwork.",
+        folder: "assets/creative/commissions/",
+        kind: "image",
+    },
+    {
+        id: "commission-02",
+        title: "Commission 02",
+        category: "Commissions",
+        description: "Add a short description of this 2024 commissioned artwork.",
+        folder: "assets/creative/commissions/",
+        kind: "image",
+    },
+    {
+        id: "school-movie-intro",
+        title: "School Movie Project — Intro",
+        category: "Video",
+        description: "A short intro preview of the 2024 school movie project.",
+        folder: "assets/creative/video/",
+        kind: "video",
+    },
+]
+
+const creativeFilters = [
+    "All",
+    "School Pubmats",
+    "Tarpaulin Designs",
+    "Commissions",
+    "Video",
+] as const
+
+const INTRO_END_SECONDS = 15
+// Replace VIDEO_ID with the hosted school movie project's YouTube video ID.
+const SCHOOL_MOVIE_INTRO_YOUTUBE_URL =
+    `https://www.youtube-nocookie.com/embed/VIDEO_ID?start=0&end=${INTRO_END_SECONDS}&rel=0&autoplay=1`
+
+function ProjectCard({ project }: { project: Project }) {
     return (
         <article className="project-card group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950/75 shadow-lg shadow-black/20 transition duration-300 hover:-translate-y-1 hover:border-orange-400/30 hover:shadow-orange-950/20">
             <div className="relative aspect-video overflow-hidden bg-[#080611]">
@@ -178,7 +261,6 @@ function ProjectCard({
                             href={project.viewLink}
                             target="_blank"
                             rel="noreferrer"
-                            tabIndex={linkTabIndex}
                             aria-label={`View ${project.title}`}
                             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-orange-300 transition-colors hover:text-orange-200"
                         >
@@ -193,7 +275,30 @@ function ProjectCard({
 }
 
 export function Projects() {
-    const [isExpanded, setIsExpanded] = useState(false)
+    const [activeSection, setActiveSection] = useState<"development" | "creative">("development")
+    const [activeFilter, setActiveFilter] = useState<(typeof creativeFilters)[number]>("All")
+    const [selectedWork, setSelectedWork] = useState<CreativeWork | null>(null)
+
+    useEffect(() => {
+        if (!selectedWork) return
+
+        const previousOverflow = document.body.style.overflow
+        document.body.style.overflow = "hidden"
+
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setSelectedWork(null)
+        }
+        window.addEventListener("keydown", closeOnEscape)
+
+        return () => {
+            document.body.style.overflow = previousOverflow
+            window.removeEventListener("keydown", closeOnEscape)
+        }
+    }, [selectedWork])
+
+    const filteredWorks = creativeWorks.filter(
+        (work) => activeFilter === "All" || work.category === activeFilter,
+    )
 
     return (
         <section
@@ -210,54 +315,167 @@ export function Projects() {
                         <span className="text-orange-500">Projects</span>
                     </h2>
                     <p className="text-lg text-gray-400">
-                        A selection of my web, design, and data projects.
+                        A selection of my development, analytics, and creative work.
                     </p>
                 </header>
 
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {featuredProjects.map((project) => (
-                        <ProjectCard key={project.id} project={project} />
-                    ))}
+                <div className="projects-tabs mb-8" role="group" aria-label="Project categories">
+                    <button
+                        type="button"
+                        aria-pressed={activeSection === "development"}
+                        onClick={() => setActiveSection("development")}
+                        className={`projects-tab${activeSection === "development" ? " is-active" : ""}`}
+                    >
+                        Development &amp; Analytics
+                    </button>
+                    <button
+                        type="button"
+                        aria-pressed={activeSection === "creative"}
+                        onClick={() => setActiveSection("creative")}
+                        className={`projects-tab${activeSection === "creative" ? " is-active" : ""}`}
+                    >
+                        Creative &amp; Multimedia (2024)
+                    </button>
                 </div>
 
-                {additionalProjects.length > 0 && (
-                    <div
-                        id="additional-projects"
-                        className={`projects-extra${isExpanded ? " is-expanded" : ""}`}
-                        aria-hidden={!isExpanded}
-                        role="region"
-                        aria-label="Additional projects"
-                    >
-                        <div className="projects-extra-inner">
-                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                                {additionalProjects.map((project) => (
-                                    <ProjectCard
-                                        key={project.id}
-                                        project={project}
-                                        linkTabIndex={isExpanded ? 0 : -1}
-                                    />
-                                ))}
-                            </div>
+                {activeSection === "development" ? (
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {projects.map((project) => (
+                            <ProjectCard key={project.id} project={project} />
+                        ))}
+                    </div>
+                ) : (
+                    <div>
+                        <div className="projects-filters mb-7" role="group" aria-label="Filter creative work">
+                            {creativeFilters.map((filter) => (
+                                <button
+                                    key={filter}
+                                    type="button"
+                                    aria-pressed={activeFilter === filter}
+                                    onClick={() => setActiveFilter(filter)}
+                                    className={`projects-filter${activeFilter === filter ? " is-active" : ""}`}
+                                >
+                                    {filter}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            {filteredWorks.map((work) => (
+                                <button
+                                    key={work.id}
+                                    type="button"
+                                    className="creative-card group"
+                                    onClick={() => setSelectedWork(work)}
+                                    aria-label={`View ${work.title}, ${work.category}, 2024`}
+                                >
+                                    <div className="creative-card-art">
+                                        {work.image ? (
+                                            <Image
+                                                src={work.image}
+                                                alt={work.title}
+                                                fill
+                                                loading="lazy"
+                                                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                            />
+                                        ) : (
+                                            <div className="creative-placeholder">
+                                                {work.kind === "video" ? (
+                                                    <Play size={38} aria-hidden="true" />
+                                                ) : (
+                                                    <ImageIcon size={38} aria-hidden="true" />
+                                                )}
+                                                <span>Drop artwork in</span>
+                                                <code>{work.folder}</code>
+                                            </div>
+                                        )}
+                                        <div className="creative-card-overlay">
+                                            <div className="flex items-center justify-between gap-3">
+                                                <span className="creative-badge">{work.category}</span>
+                                                <span className="creative-year">2024</span>
+                                            </div>
+                                            <div className="mt-auto">
+                                                <h3 className="text-xl font-semibold text-white">{work.title}</h3>
+                                                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-gray-200">
+                                                    {work.description}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </button>
+                            ))}
                         </div>
                     </div>
                 )}
 
-                {additionalProjects.length > 0 && (
-                    <div className="mt-10 flex justify-center">
+                {selectedWork && (
+                    <div className="creative-modal">
                         <button
                             type="button"
-                            aria-expanded={isExpanded}
-                            aria-controls="additional-projects"
-                            onClick={() => setIsExpanded((expanded) => !expanded)}
-                            className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-3 font-medium text-white transition-colors hover:border-orange-400/60 hover:bg-orange-400/10"
+                            className="creative-modal-backdrop"
+                            onClick={() => setSelectedWork(null)}
+                            aria-label="Close preview"
+                        />
+                        <section
+                            className={`creative-modal-panel${selectedWork.kind === "video" ? " is-video" : ""}`}
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label={selectedWork.title}
                         >
-                            {isExpanded ? "Show Less" : "View All Projects"}
-                            <ChevronDown
-                                size={16}
-                                className={`transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
-                                aria-hidden="true"
-                            />
-                        </button>
+                            <button
+                                type="button"
+                                className="creative-modal-close"
+                                onClick={() => setSelectedWork(null)}
+                                aria-label="Close preview"
+                            >
+                                <X size={22} />
+                            </button>
+
+                            {selectedWork.kind === "video" ? (
+                                <>
+                                    {/*
+                                    HTML5 fallback for a local video. Configure INTRO_END_SECONDS above;
+                                    this pauses and rewinds the player once the intro has finished.
+                                    <video
+                                        controls
+                                        autoPlay
+                                        onTimeUpdate={(event) => {
+                                            if (event.currentTarget.currentTime >= INTRO_END_SECONDS) {
+                                                event.currentTarget.pause()
+                                                event.currentTarget.currentTime = 0
+                                            }
+                                        }}
+                                    >
+                                        <source src="/assets/creative/video/school-movie.mp4" type="video/mp4" />
+                                    </video>
+                                    */}
+                                    <iframe
+                                        className="creative-video-frame"
+                                        src={SCHOOL_MOVIE_INTRO_YOUTUBE_URL}
+                                        title={`${selectedWork.title} video preview`}
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        referrerPolicy="strict-origin-when-cross-origin"
+                                        allowFullScreen
+                                    />
+                                </>
+                            ) : selectedWork.image ? (
+                                <Image
+                                    src={selectedWork.image}
+                                    alt={selectedWork.title}
+                                    fill
+                                    sizes="90vw"
+                                    className="object-contain"
+                                />
+                            ) : (
+                                <div className="creative-modal-placeholder">
+                                    <ImageIcon size={48} aria-hidden="true" />
+                                    <h3>{selectedWork.title}</h3>
+                                    <p>Add the artwork to this folder, then set its <code>image</code> path in Projects.tsx:</p>
+                                    <code>{selectedWork.folder}</code>
+                                </div>
+                            )}
+                        </section>
                     </div>
                 )}
             </div>

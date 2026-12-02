@@ -1,3 +1,8 @@
+/* FROZEN: ID Lace Styles
+ * Restore this block with the Lanyard component in Lanyard.tsx.
+ * The lace uses public/assets/models/card.glb and public/assets/models/lanyard.png.
+ * To archive them, move them to public/assets/_frozen_id_lace/ and update the
+ * corresponding asset paths in Lanyard.tsx before restoring the component.
 .lanyard-wrapper {
     position: relative;
     z-index: 0;
@@ -11,3 +16,4 @@
     transform-origin: center;
     will-change: transform;
 }
+*/

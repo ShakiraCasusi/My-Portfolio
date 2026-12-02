@@ -1,8 +1,11 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import dynamic from 'next/dynamic'
-const Lanyard = dynamic(() => import('./Lanyard'), { ssr: false })
+
+// FROZEN: ID Lace Section
+// Its source is preserved in Lanyard.tsx. Assets: public/assets/models/card.glb
+// and public/assets/models/lanyard.png. To organize them later, move both into
+// public/assets/_frozen_id_lace/ and update the paths in Lanyard.tsx before restoring it.
 
 const milestones: {
     type: string
@@ -165,16 +168,19 @@ export function About() {
             <div className="w-full max-w-6xl">
                 {/* Main Container with Border */}
                 <div className="bg-gray-900/40 border-2 border-orange-400 rounded-3xl p-6 lg:p-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-6 items-start">
-                        {/* Left - Lanyard (1 Column) */}
+                    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+                        {/* FROZEN: ID Lace Section — restore the Lanyard.tsx import and component here.
+                            Assets: card.glb and lanyard.png in public/assets/models/.
+                            Keep them in public/assets/_frozen_id_lace/ until the lace is restored. */}
+                        {/*
                         <div className="flex justify-center self-start">
                             <div className="h-[400px] w-full max-w-[360px] sm:h-[440px] lg:h-[480px]">
                                 <Lanyard position={[2, 0, 18]} fov={18} />
                             </div>
                         </div>
+                        */}
 
-                        {/* Right - Content (3 Columns Span) */}
-                        <div className="lg:col-span-3 flex flex-col gap-6 pt-4 lg:pt-0">
+                        <div className="flex flex-col gap-6">
                             {/* Heading */}
                             <div>
                                 <h2 className="text-4xl lg:text-5xl font-bold text-white" style={{ fontFamily: "'Outfit', sans-serif" }}>
