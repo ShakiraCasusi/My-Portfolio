@@ -156,11 +156,15 @@ const projects: Project[] = [
     },
 ]
 
-// Set this to the school's YouTube video ID to enable full-length playback.
-const SCHOOL_MOVIE_YOUTUBE_VIDEO_ID = ""
-const SCHOOL_MOVIE_YOUTUBE_EMBED_URL = SCHOOL_MOVIE_YOUTUBE_VIDEO_ID
-    ? `https://www.youtube-nocookie.com/embed/${SCHOOL_MOVIE_YOUTUBE_VIDEO_ID}?rel=0&autoplay=1`
+const RIZAL_FILM_INTRO_YOUTUBE_VIDEO_ID = "6zVSs7WBU8k"
+const RIZAL_FILM_INTRO_EMBED_URL = RIZAL_FILM_INTRO_YOUTUBE_VIDEO_ID
+    ? `https://www.youtube-nocookie.com/embed/${RIZAL_FILM_INTRO_YOUTUBE_VIDEO_ID}?start=0&end=20&rel=0&autoplay=1`
     : undefined
+const RIZAL_FILM_FULL_MOVIE_URL = "https://youtu.be/6zVSs7WBU8k"
+const EWASTE_REEL_1_VIDEO_URL =
+    "https://www.youtube-nocookie.com/embed/AIjGOkxClsg?rel=0&autoplay=1"
+const EWASTE_REEL_2_VIDEO_URL =
+    "https://www.youtube-nocookie.com/embed/HMPLe8VmLcE?rel=0&autoplay=1"
 
 const creativeFilters = [
     { id: "all", label: "All" },
@@ -202,6 +206,8 @@ interface CreativeVideoWork extends CreativeWorkBase {
     videoSource?: string | null
     thumbnail?: string | null
     captionsSource?: string | null
+    introEndSeconds?: number
+    fullMovieLink?: string
 }
 
 type CreativeWork = CreativeImageWork | CreativeVideoWork
@@ -277,7 +283,7 @@ const creativeWorks: CreativeWork[] = [
         title: "Teachers' Day Poster",
         category: "school-posters",
         description: "An official 2024 Teachers' Day poster dedicated to the school's I.T department instructors.",
-        image: "/pictures/creative-and-multimedia/posters/teachers-day-poster.webp",
+        image: "/pictures/creative-and-multimedia/posters/teachers-day-poster.jpg",
         folder: "pictures/creative-and-multimedia/posters/",
         kind: "image",
     },
@@ -286,7 +292,10 @@ const creativeWorks: CreativeWork[] = [
         title: "Acquaintance Party Announcement Poster",
         category: "school-posters",
         description: "An official 2024 acquaintance party announcement poster for the school's I.T department.",
-        image: "/pictures/creative-and-multimedia/posters/acquaintance-party-announcement-poster.webp",
+        images: [
+            "/pictures/creative-and-multimedia/posters/akwe/School Poster 3.jpg",
+            "/pictures/creative-and-multimedia/posters/akwe/School Poster 3.5.jpg",
+        ],
         folder: "pictures/creative-and-multimedia/posters/akwe/",
         kind: "image",
     },
@@ -336,14 +345,36 @@ const creativeWorks: CreativeWork[] = [
         kind: "image",
     },
     {
-        id: "school-movie-full",
-        title: "School Movie Project",
+        id: "rizal-course-film-intro",
+        title: "Goodbye To Leonor: A course film on the life and works of Rizal (Intro)",
         category: "reels-videos",
-        description: "Watch the full 2024 school movie project.",
-        folder: "pictures/creative-and-multimedia/videos/",
+        description: "A short film project created for our Life and Works of Rizal subject.",
+        folder: "pictures/creative-and-multimedia/videos/rizal-course-film/",
         kind: "video",
-        videoSource: SCHOOL_MOVIE_YOUTUBE_EMBED_URL,
+        videoSource: RIZAL_FILM_INTRO_EMBED_URL,
+        introEndSeconds: 20,
+        fullMovieLink: RIZAL_FILM_FULL_MOVIE_URL,
         aspectRatio: 16 / 9,
+    },
+    {
+        id: "ewaste-awareness-reel-1",
+        title: "E-Waste Awareness Reel 1",
+        category: "reels-videos",
+        description: "A school-based social media reel produced to raise awareness about proper electronic waste management.",
+        folder: "pictures/creative-and-multimedia/videos/ewaste-reel-1/",
+        kind: "video",
+        videoSource: EWASTE_REEL_1_VIDEO_URL,
+        aspectRatio: 9 / 16,
+    },
+    {
+        id: "ewaste-awareness-reel-2",
+        title: "E-Waste Awareness Reel 2",
+        category: "reels-videos",
+        description: "A campaign reel created for a school-based page highlighting the environmental impact of e-waste.",
+        folder: "pictures/creative-and-multimedia/videos/ewaste-reel-2/",
+        kind: "video",
+        videoSource: EWASTE_REEL_2_VIDEO_URL,
+        aspectRatio: 9 / 16,
     },
     {
         id: "logo-branding-01",
@@ -404,7 +435,7 @@ function CreativeWorkCard({
                 className="creative-card-media creative-card-preview"
                 style={{ aspectRatio }}
                 onClick={() => onOpen(work, aspectRatio)}
-                aria-label={`View ${work.title}, ${creativeCategoryLabels[work.category]}, 2024`}
+                aria-label={`View ${work.title}, ${creativeCategoryLabels[work.category]}`}
             >
                 {thumbnail ? (
                     <Image
@@ -439,10 +470,26 @@ function CreativeWorkCard({
             <div className="creative-card-content">
                 <div className="creative-card-meta">
                     <span className="creative-badge">{creativeCategoryLabels[work.category]}</span>
-                    <span className="creative-year">2024</span>
                 </div>
                 <h3 className="creative-card-title">{work.title}</h3>
                 <p className="creative-card-description">{work.description}</p>
+                {work.kind === "video" && (
+                    work.fullMovieLink ? (
+                        <a
+                            href={work.fullMovieLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="creative-full-movie-link"
+                        >
+                            Watch full movie
+                            <ArrowUpRight size={16} aria-hidden="true" />
+                        </a>
+                    ) : work.introEndSeconds ? (
+                        <span className="creative-full-movie-placeholder">
+                            Add full movie URL in Projects.tsx
+                        </span>
+                    ) : null
+                )}
             </div>
         </article>
     )
@@ -620,6 +667,8 @@ export function Projects() {
         selectedWork?.kind === "video" ? getVideoSource(selectedWork) : undefined
     const selectedVideoCaptionsSource =
         selectedWork?.kind === "video" ? getVideoCaptionsSource(selectedWork) : undefined
+    const selectedVideoIntroEndSeconds =
+        selectedWork?.kind === "video" ? selectedWork.introEndSeconds : undefined
     const isYoutubeEmbed =
         selectedVideoSource?.includes("youtube.com/embed/") ||
         selectedVideoSource?.includes("youtube-nocookie.com/embed/")
@@ -703,7 +752,7 @@ export function Projects() {
                             ))}
                         </div>
 
-                        <div className="creative-gallery">
+                        <div className="creative-gallery grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                             {filteredWorks.map((work) => (
                                 <CreativeWorkCard
                                     key={work.id}
@@ -758,6 +807,15 @@ export function Projects() {
                                     poster={selectedWork.thumbnail ?? undefined}
                                     controls
                                     autoPlay
+                                    onTimeUpdate={(event) => {
+                                        if (
+                                            selectedVideoIntroEndSeconds &&
+                                            event.currentTarget.currentTime >= selectedVideoIntroEndSeconds
+                                        ) {
+                                            event.currentTarget.pause()
+                                            event.currentTarget.currentTime = 0
+                                        }
+                                    }}
                                     onLoadedMetadata={(event) =>
                                         updateSelectedAspectRatio(
                                             event.currentTarget.videoWidth,
@@ -832,7 +890,7 @@ export function Projects() {
                                     <h3>{selectedWork.title}</h3>
                                     <p>
                                         {selectedWork.kind === "video"
-                                            ? "Set a YouTube embed URL, or add a video source and captions track in Projects.tsx."
+                                            ? "Set a YouTube embed URL or video source in Projects.tsx."
                                             : "Add artwork to this folder, then set its image path in Projects.tsx."}
                                     </p>
                                     <code>{selectedWork.folder}</code>
