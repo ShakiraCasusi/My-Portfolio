@@ -35,7 +35,7 @@ const projects: Project[] = [
         title: "Roki",
         category: "Web Development",
         description:
-            "An offline-ready study companion for students, combining grade tracking, smart study planning, and focus-building habits.",
+            "A personal web development project built to practice front-end fundamentals, layout structuring, and responsive design.",
         image: "/pictures/ROKI.png",
         imageAlt: "Roki student planner and focus dashboard",
         marks: [
@@ -51,7 +51,7 @@ const projects: Project[] = [
         title: "Air Quality, NCR PH 2025",
         category: "Data Analytics",
         description:
-            "A Tableau dashboard exploring Metro Manila's 2025 PM2.5 levels, WHO guideline exceedances, spatial distribution, seasonal trends, and zone-level patterns.",
+            "A collaborative academic report analyzing 2025 air quality trends across the National Capital Region through structured data visualization.",
         image: "/pictures/AIR Quality NCR.png",
         imageAlt: "Air Quality NCR dashboard showing PM2.5 trends and regional patterns",
         marks: [{ label: "Tableau", icon: ChartNoAxesCombined }],
@@ -61,7 +61,7 @@ const projects: Project[] = [
         title: "Climate Ready Philippines",
         category: "Visual Design",
         description:
-            "A Canva-built interactive experience raising awareness of climate change impacts in the Philippines and sharing resilience-focused insights and solutions.",
+            "An academic web design project focused on visual storytelling and climate awareness, conceptualized and designed using Canva.",
         image: "/pictures/Climate Ready PH.png",
         imageAlt: "Climate Ready Philippines website homepage",
         marks: [{ label: "Canva", devicon: "devicon-canva-plain" }],
@@ -72,7 +72,7 @@ const projects: Project[] = [
         title: "Re;Read",
         category: "Web Development",
         description:
-            "A second-hand book marketplace that helps students and readers find affordable, quality books.",
+            "An academic web application project developed to apply core software development concepts in a functional, user-friendly platform.",
         image: "/pictures/ReRead.png",
         imageAlt: "Re;Read online bookstore homepage",
         marks: [
@@ -89,7 +89,7 @@ const projects: Project[] = [
         title: "IoT Logistics Monitoring Dashboard",
         category: "IoT / System Prototype",
         description:
-            "An academic monitoring prototype that analyzes temperature, humidity, and shock sensor data to track package conditions in transit.",
+            "A collaborative group project featuring a real-time monitoring dashboard designed for smart logistics tracking and IoT data visualization.",
         image: "/pictures/IoT Logistics Monitoring Dashboard.png",
         imageAlt: "IoT logistics dashboard showing temperature, humidity, and shock readings",
         marks: [
@@ -103,7 +103,7 @@ const projects: Project[] = [
         title: "MotorPH Sales Dashboard",
         category: "Data Analytics",
         description:
-            "A 2025 business analysis of MotorPH sales and inventory, highlighting the company's readiness to expand into physical stores across the Philippines.",
+            "An individual academic project showcasing sales performance metrics and business insights through an interactive analytics dashboard.",
         image: "/pictures/MotorPH Sales Dashboard.png",
         imageAlt: "MotorPH sales dashboard with key metrics and sales trends",
         marks: [{ label: "Google Sheets", icon: FileSpreadsheet }],
