@@ -67,7 +67,8 @@
 }
 
 .projects-tab.is-active,
-.projects-filter.is-active {
+.projects-filter.is-active,
+.projects-filter.active {
     border-color: rgba(251, 146, 60, 0.8);
     background: rgba(249, 115, 22, 0.15);
     color: #fdba74;
@@ -76,7 +77,8 @@
 .projects-tab:focus-visible,
 .projects-filter:focus-visible,
 .creative-card:focus-visible,
-.creative-modal-close:focus-visible {
+.creative-modal-close:focus-visible,
+.creative-carousel-control:focus-visible {
     outline: 2px solid #fb923c;
     outline-offset: 3px;
 }
@@ -225,6 +227,51 @@
     width: 100%;
     height: 100%;
     border: 0;
+    background: #080611;
+    object-fit: contain;
+}
+
+.creative-carousel-control {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.72);
+    color: white;
+    cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+.creative-carousel-control:hover {
+    background: rgba(249, 115, 22, 0.85);
+}
+
+.creative-carousel-control.is-previous {
+    left: 1rem;
+}
+
+.creative-carousel-control.is-next {
+    right: 1rem;
+}
+
+.creative-carousel-count {
+    position: absolute;
+    z-index: 2;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.72);
+    padding: 0.3rem 0.7rem;
+    color: white;
+    font-size: 0.75rem;
 }
 
 .creative-modal-placeholder {
@@ -261,7 +308,8 @@
     .development-project-grid,
     .creative-card,
     .creative-card-overlay,
-    .creative-modal-close {
+    .creative-modal-close,
+    .creative-carousel-control {
         transition: none;
     }
 

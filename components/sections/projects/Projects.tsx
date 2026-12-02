@@ -6,6 +6,8 @@ import {
     ArrowUpRight,
     CalendarDays,
     ChartNoAxesCombined,
+    ChevronLeft,
+    ChevronRight,
     FileSpreadsheet,
     Image as ImageIcon,
     Play,
@@ -154,21 +156,90 @@ const projects: Project[] = [
     },
 ]
 
-type CreativeCategory =
-    | "School Pubmats"
-    | "Tarpaulin Designs"
-    | "Commissions"
-    | "Logos & Branding"
-    | "Reels & Videos"
+const INTRO_END_SECONDS = 15
+// Set this to the school's YouTube video ID to enable its intro-only preview.
+const SCHOOL_MOVIE_YOUTUBE_VIDEO_ID = ""
+const SCHOOL_MOVIE_INTRO_YOUTUBE_URL = SCHOOL_MOVIE_YOUTUBE_VIDEO_ID
+    ? `https://www.youtube-nocookie.com/embed/${SCHOOL_MOVIE_YOUTUBE_VIDEO_ID}?start=0&end=${INTRO_END_SECONDS}&rel=0&autoplay=1`
+    : undefined
 
-interface CreativeWork {
+const creativeFilters = [
+    { id: "all", label: "All" },
+    { id: "school-pubmats", label: "School Pubmats" },
+    { id: "tarpaulin-designs", label: "Tarpaulin Designs" },
+    { id: "commissions", label: "Commissions" },
+    { id: "logos-branding", label: "Logos & Branding" },
+    { id: "reels-videos", label: "Reels & Videos" },
+] as const
+
+type CreativeFilter = (typeof creativeFilters)[number]["id"]
+type CreativeCategory = Exclude<CreativeFilter, "all">
+
+const creativeCategoryLabels: Record<CreativeCategory, string> = {
+    "school-pubmats": "School Pubmats",
+    "tarpaulin-designs": "Tarpaulin Designs",
+    commissions: "Commissions",
+    "logos-branding": "Logos & Branding",
+    "reels-videos": "Reels & Videos",
+}
+
+interface CreativeWorkBase {
     id: string
     title: string
     category: CreativeCategory
     description: string
     folder: string
-    image?: string
-    kind: "image" | "video"
+}
+
+interface CreativeImageWork extends CreativeWorkBase {
+    kind: "image"
+    image?: string | null
+    images?: Array<string | null> | null
+}
+
+interface CreativeVideoWork extends CreativeWorkBase {
+    kind: "video"
+    videoSource?: string | null
+    thumbnail?: string | null
+    introEndSeconds?: number
+    captionsSource?: string | null
+}
+
+type CreativeWork = CreativeImageWork | CreativeVideoWork
+
+function getCreativeImages(work: CreativeImageWork): string[] {
+    const images = Array.isArray(work.images)
+        ? work.images
+              .map((image) => (typeof image === "string" ? image.trim() : ""))
+              .filter((image): image is string => image.length > 0)
+        : []
+
+    if (images.length > 0) return images
+    return typeof work.image === "string" && work.image.trim().length > 0
+        ? [work.image.trim()]
+        : []
+}
+
+function getCreativeThumbnail(work: CreativeWork): string | undefined {
+    if (work.kind === "video") {
+        return typeof work.thumbnail === "string" && work.thumbnail.trim().length > 0
+            ? work.thumbnail
+            : undefined
+    }
+
+    return getCreativeImages(work)[0]
+}
+
+function getVideoSource(work: CreativeVideoWork): string | undefined {
+    return typeof work.videoSource === "string" && work.videoSource.trim().length > 0
+        ? work.videoSource.trim()
+        : undefined
+}
+
+function getVideoCaptionsSource(work: CreativeVideoWork): string | undefined {
+    return typeof work.captionsSource === "string" && work.captionsSource.trim().length > 0
+        ? work.captionsSource.trim()
+        : undefined
 }
 
 // Replace each `image` value with a path to your artwork when you add it.
@@ -177,7 +248,7 @@ const creativeWorks: CreativeWork[] = [
     {
         id: "pubmat-01",
         title: "School Pubmat 01",
-        category: "School Pubmats",
+        category: "school-pubmats",
         description: "Add a short description of this 2024 school publication design.",
         folder: "pictures/creative-and-multimedia/pubmats/",
         kind: "image",
@@ -185,7 +256,7 @@ const creativeWorks: CreativeWork[] = [
     {
         id: "pubmat-02",
         title: "School Pubmat 02",
-        category: "School Pubmats",
+        category: "school-pubmats",
         description: "Add a short description of this 2024 school publication design.",
         folder: "pictures/creative-and-multimedia/pubmats/",
         kind: "image",
@@ -193,7 +264,7 @@ const creativeWorks: CreativeWork[] = [
     {
         id: "tarpaulin-01",
         title: "Tarpaulin Design 01",
-        category: "Tarpaulin Designs",
+        category: "tarpaulin-designs",
         description: "Add a short description of this 2024 institutional tarpaulin.",
         folder: "pictures/creative-and-multimedia/tarpaulins/",
         kind: "image",
@@ -201,7 +272,7 @@ const creativeWorks: CreativeWork[] = [
     {
         id: "tarpaulin-02",
         title: "Tarpaulin Design 02",
-        category: "Tarpaulin Designs",
+        category: "tarpaulin-designs",
         description: "Add a short description of this 2024 institutional tarpaulin.",
         folder: "pictures/creative-and-multimedia/tarpaulins/",
         kind: "image",
@@ -209,7 +280,7 @@ const creativeWorks: CreativeWork[] = [
     {
         id: "commission-01",
         title: "Commission 01",
-        category: "Commissions",
+        category: "commissions",
         description: "Add a short description of this 2024 commissioned artwork.",
         folder: "pictures/creative-and-multimedia/commissions/",
         kind: "image",
@@ -217,7 +288,7 @@ const creativeWorks: CreativeWork[] = [
     {
         id: "commission-02",
         title: "Commission 02",
-        category: "Commissions",
+        category: "commissions",
         description: "Add a short description of this 2024 commissioned artwork.",
         folder: "pictures/creative-and-multimedia/commissions/",
         kind: "image",
@@ -225,25 +296,22 @@ const creativeWorks: CreativeWork[] = [
     {
         id: "school-movie-intro",
         title: "School Movie Project — Intro",
-        category: "Video",
+        category: "reels-videos",
         description: "A short intro preview of the 2024 school movie project.",
         folder: "pictures/creative-and-multimedia/videos/",
         kind: "video",
+        videoSource: SCHOOL_MOVIE_INTRO_YOUTUBE_URL,
+        introEndSeconds: INTRO_END_SECONDS,
+    },
+    {
+        id: "logo-branding-01",
+        title: "Logo & Branding 01",
+        category: "logos-branding",
+        description: "Add a short description of this logo or branding project.",
+        folder: "pictures/creative-and-multimedia/logos-branding/",
+        kind: "image",
     },
 ]
-
-const creativeFilters = [
-    "All",
-    "School Pubmats",
-    "Tarpaulin Designs",
-    "Commissions",
-    "Video",
-] as const
-
-const INTRO_END_SECONDS = 15
-// Replace VIDEO_ID with the hosted school movie project's YouTube video ID.
-const SCHOOL_MOVIE_INTRO_YOUTUBE_URL =
-    `https://www.youtube-nocookie.com/embed/VIDEO_ID?start=0&end=${INTRO_END_SECONDS}&rel=0&autoplay=1`
 
 function ProjectCard({ project }: { project: Project }) {
     return (
@@ -328,8 +396,9 @@ export function Projects() {
     const [activeDevelopmentFilter, setActiveDevelopmentFilter] =
         useState<(typeof developmentFilters)[number]>("All")
     const [isProjectGridFiltering, setIsProjectGridFiltering] = useState(false)
-    const [activeFilter, setActiveFilter] = useState<(typeof creativeFilters)[number]>("All")
+    const [activeFilter, setActiveFilter] = useState<CreativeFilter>("all")
     const [selectedWork, setSelectedWork] = useState<CreativeWork | null>(null)
+    const [selectedImageIndex, setSelectedImageIndex] = useState(0)
     const filterTimeout = useRef<number | null>(null)
 
     useEffect(() => {
@@ -356,7 +425,7 @@ export function Projects() {
     }, [selectedWork])
 
     const filteredWorks = creativeWorks.filter(
-        (work) => activeFilter === "All" || work.category === activeFilter,
+        (work) => activeFilter === "all" || work.category === activeFilter,
     )
     const filteredProjects = projects.filter(
         (project) =>
@@ -379,6 +448,23 @@ export function Projects() {
             filterTimeout.current = null
         }, 120)
     }
+    const openCreativeWork = (work: CreativeWork) => {
+        setSelectedImageIndex(0)
+        setSelectedWork(work)
+    }
+
+    const selectedImages =
+        selectedWork?.kind === "image" ? getCreativeImages(selectedWork) : []
+    const selectedImage = selectedImages[selectedImageIndex]
+    const selectedVideoSource =
+        selectedWork?.kind === "video" ? getVideoSource(selectedWork) : undefined
+    const selectedVideoCaptionsSource =
+        selectedWork?.kind === "video" ? getVideoCaptionsSource(selectedWork) : undefined
+    const selectedVideoIntroEndSeconds =
+        selectedWork?.kind === "video" ? selectedWork.introEndSeconds : undefined
+    const isYoutubeEmbed =
+        selectedVideoSource?.includes("youtube.com/embed/") ||
+        selectedVideoSource?.includes("youtube-nocookie.com/embed/")
 
     return (
         <section
@@ -427,7 +513,7 @@ export function Projects() {
                                     type="button"
                                     aria-pressed={activeDevelopmentFilter === filter}
                                     onClick={() => handleDevelopmentFilter(filter)}
-                                    className={`projects-filter${activeDevelopmentFilter === filter ? " is-active" : ""}`}
+                                    className={`projects-filter${activeDevelopmentFilter === filter ? " is-active active" : ""}`}
                                 >
                                     {filter}
                                 </button>
@@ -447,62 +533,72 @@ export function Projects() {
                         <div className="projects-filters mb-7" role="group" aria-label="Filter creative work">
                             {creativeFilters.map((filter) => (
                                 <button
-                                    key={filter}
+                                    key={filter.id}
                                     type="button"
-                                    aria-pressed={activeFilter === filter}
-                                    onClick={() => setActiveFilter(filter)}
-                                    className={`projects-filter${activeFilter === filter ? " is-active" : ""}`}
+                                    data-filter={filter.id}
+                                    aria-pressed={activeFilter === filter.id}
+                                    onClick={() => setActiveFilter(filter.id)}
+                                    className={`projects-filter${activeFilter === filter.id ? " is-active active" : ""}`}
                                 >
-                                    {filter}
+                                    {filter.label}
                                 </button>
                             ))}
                         </div>
 
                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                            {filteredWorks.map((work) => (
-                                <button
-                                    key={work.id}
-                                    type="button"
-                                    className="creative-card group"
-                                    onClick={() => setSelectedWork(work)}
-                                    aria-label={`View ${work.title}, ${work.category}, 2024`}
-                                >
-                                    <div className="creative-card-art">
-                                        {work.image ? (
-                                            <Image
-                                                src={work.image}
-                                                alt={work.title}
-                                                fill
-                                                loading="lazy"
-                                                className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                            />
-                                        ) : (
-                                            <div className="creative-placeholder">
-                                                {work.kind === "video" ? (
-                                                    <Play size={38} aria-hidden="true" />
-                                                ) : (
-                                                    <ImageIcon size={38} aria-hidden="true" />
-                                                )}
-                                                <span>Drop artwork in</span>
-                                                <code>{work.folder}</code>
-                                            </div>
-                                        )}
-                                        <div className="creative-card-overlay">
-                                            <div className="flex items-center justify-between gap-3">
-                                                <span className="creative-badge">{work.category}</span>
-                                                <span className="creative-year">2024</span>
-                                            </div>
-                                            <div className="mt-auto">
-                                                <h3 className="text-xl font-semibold text-white">{work.title}</h3>
-                                                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-gray-200">
-                                                    {work.description}
-                                                </p>
+                            {filteredWorks.map((work) => {
+                                const thumbnail = getCreativeThumbnail(work)
+
+                                return (
+                                    <button
+                                        key={work.id}
+                                        type="button"
+                                        className="creative-card group"
+                                        data-category={work.category}
+                                        onClick={() => openCreativeWork(work)}
+                                        aria-label={`View ${work.title}, ${creativeCategoryLabels[work.category]}, 2024`}
+                                    >
+                                        <div className="creative-card-art">
+                                            {thumbnail ? (
+                                                <Image
+                                                    src={thumbnail}
+                                                    alt={work.title}
+                                                    fill
+                                                    loading="lazy"
+                                                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                                />
+                                            ) : (
+                                                <div className="creative-placeholder">
+                                                    {work.kind === "video" ? (
+                                                        <Play size={38} aria-hidden="true" />
+                                                    ) : (
+                                                        <ImageIcon size={38} aria-hidden="true" />
+                                                    )}
+                                                    <span>
+                                                        {work.kind === "video" ? "Add a video or thumbnail" : "Drop artwork in"}
+                                                    </span>
+                                                    <code>{work.folder}</code>
+                                                </div>
+                                            )}
+                                            <div className="creative-card-overlay">
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <span className="creative-badge">
+                                                        {creativeCategoryLabels[work.category]}
+                                                    </span>
+                                                    <span className="creative-year">2024</span>
+                                                </div>
+                                                <div className="mt-auto">
+                                                    <h3 className="text-xl font-semibold text-white">{work.title}</h3>
+                                                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-gray-200">
+                                                        {work.description}
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </button>
-                            ))}
+                                    </button>
+                                )
+                            })}
                         </div>
                     </div>
                 )}
@@ -530,46 +626,96 @@ export function Projects() {
                                 <X size={22} />
                             </button>
 
-                            {selectedWork.kind === "video" ? (
-                                <>
-                                    {/*
-                                    HTML5 fallback for a local video. Configure INTRO_END_SECONDS above;
-                                    this pauses and rewinds the player once the intro has finished.
-                                    <video
-                                        controls
-                                        autoPlay
-                                        onTimeUpdate={(event) => {
-                                            if (event.currentTarget.currentTime >= INTRO_END_SECONDS) {
-                                                event.currentTarget.pause()
-                                                event.currentTarget.currentTime = 0
-                                            }
-                                        }}
-                                    >
-                                        <source src="/assets/creative/video/school-movie.mp4" type="video/mp4" />
-                                    </video>
-                                    */}
-                                    <iframe
-                                        className="creative-video-frame"
-                                        src={SCHOOL_MOVIE_INTRO_YOUTUBE_URL}
-                                        title={`${selectedWork.title} video preview`}
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                        referrerPolicy="strict-origin-when-cross-origin"
-                                        allowFullScreen
-                                    />
-                                </>
-                            ) : selectedWork.image ? (
-                                <Image
-                                    src={selectedWork.image}
-                                    alt={selectedWork.title}
-                                    fill
-                                    sizes="90vw"
-                                    className="object-contain"
+                            {selectedWork.kind === "video" && selectedVideoSource && isYoutubeEmbed ? (
+                                <iframe
+                                    className="creative-video-frame"
+                                    src={selectedVideoSource}
+                                    title={`${selectedWork.title} video preview`}
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    referrerPolicy="strict-origin-when-cross-origin"
+                                    allowFullScreen
                                 />
+                            ) : selectedWork.kind === "video" &&
+                              selectedVideoSource &&
+                              selectedVideoCaptionsSource ? (
+                                <video
+                                    className="creative-video-frame"
+                                    src={selectedVideoSource}
+                                    poster={selectedWork.thumbnail ?? undefined}
+                                    controls
+                                    autoPlay
+                                    onTimeUpdate={(event) => {
+                                        if (
+                                            selectedVideoIntroEndSeconds &&
+                                            event.currentTarget.currentTime >= selectedVideoIntroEndSeconds
+                                        ) {
+                                            event.currentTarget.pause()
+                                            event.currentTarget.currentTime = 0
+                                        }
+                                    }}
+                                >
+                                    <track
+                                        kind="captions"
+                                        src={selectedVideoCaptionsSource}
+                                        srcLang="en"
+                                        label="English captions"
+                                        default
+                                    />
+                                </video>
+                            ) : selectedWork.kind === "image" && selectedImages.length > 0 && selectedImage ? (
+                                <>
+                                    <Image
+                                        src={selectedImage}
+                                        alt={selectedWork.title}
+                                        fill
+                                        sizes="90vw"
+                                        className="object-contain"
+                                    />
+                                    {selectedImages.length > 1 && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                className="creative-carousel-control is-previous"
+                                                aria-label="Previous image"
+                                                onClick={() =>
+                                                    setSelectedImageIndex(
+                                                        (index) => (index - 1 + selectedImages.length) % selectedImages.length,
+                                                    )
+                                                }
+                                            >
+                                                <ChevronLeft size={24} aria-hidden="true" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="creative-carousel-control is-next"
+                                                aria-label="Next image"
+                                                onClick={() =>
+                                                    setSelectedImageIndex(
+                                                        (index) => (index + 1) % selectedImages.length,
+                                                    )
+                                                }
+                                            >
+                                                <ChevronRight size={24} aria-hidden="true" />
+                                            </button>
+                                            <span className="creative-carousel-count">
+                                                {selectedImageIndex + 1} / {selectedImages.length}
+                                            </span>
+                                        </>
+                                    )}
+                                </>
                             ) : (
                                 <div className="creative-modal-placeholder">
-                                    <ImageIcon size={48} aria-hidden="true" />
+                                    {selectedWork.kind === "video" ? (
+                                        <Play size={48} aria-hidden="true" />
+                                    ) : (
+                                        <ImageIcon size={48} aria-hidden="true" />
+                                    )}
                                     <h3>{selectedWork.title}</h3>
-                                    <p>Add the artwork to this folder, then set its <code>image</code> path in Projects.tsx:</p>
+                                    <p>
+                                        {selectedWork.kind === "video"
+                                            ? "Set a YouTube embed URL, or add a video source and captions track in Projects.tsx."
+                                            : "Add artwork to this folder, then set its image path in Projects.tsx."}
+                                    </p>
                                     <code>{selectedWork.folder}</code>
                                 </div>
                             )}
