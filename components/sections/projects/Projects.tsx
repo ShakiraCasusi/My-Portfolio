@@ -129,14 +129,28 @@ const projects: Project[] = [
             "https://docs.google.com/spreadsheets/d/e/2PACX-1vSf9pdXIjBNbttqoG829u0XZzaPNQqXeIEwKgjyYjB6lwPS9koRdJUu9Y49x0GrBO3Pr1BWozHYusx7/pubhtml?gid=33346753&single=true",
     },
     {
+        id: "the-rapid-growth-of-computers",
+        title: "The Rapid Growth of Computers and The Future of I.T Careers",
+        category: "Visual Design",
+        filterGroup: "UI/UX & Interactive",
+        description:
+            "An academic visual design commission project exploring the evolution of computing technology and its impact on future I.T. careers.",
+        image: "/pictures/development-and-analytics/The Rapid Growth of Computers - Commission.png",
+        imageAlt: "The Rapid Growth of Computers and The Future of I.T Careers",
+        marks: [{ label: "Canva", devicon: "devicon-canva-plain" }],
+        viewLink: "https://lebronpiraman.my.canva.site/",
+    },
+    {
         id: "artsteps-virtual-exhibit",
-        title: "Artsteps Virtual Exhibit",
+        title: "Virtual Museum Exhibit - Philippine Popular Culture (2010)",
         category: "UI/UX & Interactive",
         filterGroup: "UI/UX & Interactive",
         description:
-            "An interactive virtual exhibition created with Artsteps. Add a screenshot of the exhibit to complete this project card.",
+            "An academic virtual museum exhibit project designed to showcase Philippine popular culture in 2010, created using Artsteps.",
+        image: "/pictures/development-and-analytics/Artsteps Virtual Exhibit.png",
         imageAlt: "Artsteps virtual exhibition preview",
         marks: [{ label: "Artsteps", icon: ImageIcon }],
+        viewLink: "https://www.artsteps.com/view/68f1b03a0029d57d305b2e52",
     },
 ]
 
