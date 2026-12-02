@@ -156,11 +156,10 @@ const projects: Project[] = [
     },
 ]
 
-const INTRO_END_SECONDS = 15
-// Set this to the school's YouTube video ID to enable its intro-only preview.
+// Set this to the school's YouTube video ID to enable full-length playback.
 const SCHOOL_MOVIE_YOUTUBE_VIDEO_ID = ""
-const SCHOOL_MOVIE_INTRO_YOUTUBE_URL = SCHOOL_MOVIE_YOUTUBE_VIDEO_ID
-    ? `https://www.youtube-nocookie.com/embed/${SCHOOL_MOVIE_YOUTUBE_VIDEO_ID}?start=0&end=${INTRO_END_SECONDS}&rel=0&autoplay=1`
+const SCHOOL_MOVIE_YOUTUBE_EMBED_URL = SCHOOL_MOVIE_YOUTUBE_VIDEO_ID
+    ? `https://www.youtube-nocookie.com/embed/${SCHOOL_MOVIE_YOUTUBE_VIDEO_ID}?rel=0&autoplay=1`
     : undefined
 
 const creativeFilters = [
@@ -189,6 +188,7 @@ interface CreativeWorkBase {
     category: CreativeCategory
     description: string
     folder: string
+    aspectRatio?: number
 }
 
 interface CreativeImageWork extends CreativeWorkBase {
@@ -201,7 +201,6 @@ interface CreativeVideoWork extends CreativeWorkBase {
     kind: "video"
     videoSource?: string | null
     thumbnail?: string | null
-    introEndSeconds?: number
     captionsSource?: string | null
 }
 
@@ -242,23 +241,53 @@ function getVideoCaptionsSource(work: CreativeVideoWork): string | undefined {
         : undefined
 }
 
+function getCreativeAspectRatio(work: CreativeWork): number {
+    return typeof work.aspectRatio === "number" &&
+        Number.isFinite(work.aspectRatio) &&
+        work.aspectRatio > 0
+        ? work.aspectRatio
+        : work.kind === "video"
+            ? 16 / 9
+            : 4 / 3
+}
+
 // Replace each `image` value with a path to your artwork when you add it.
 // Add artwork under public/pictures/creative-and-multimedia/ and set image to its /pictures/... URL.
 const creativeWorks: CreativeWork[] = [
     {
         id: "poster-01",
-        title: "School Poster 01",
+        title: "Official Announcement Advisory Poster",
         category: "school-posters",
-        description: "Add a short description of this 2024 school poster.",
+        description: "An official 2024 announcement advisory poster for the school's I.T department.",
+        image: "/pictures/creative-and-multimedia/posters/official-announcement-advisory-poster.webp",
         folder: "pictures/creative-and-multimedia/posters/",
         kind: "image",
     },
     {
         id: "poster-02",
-        title: "School Poster 02",
+        title: "Official Enrollment Announcement Advisory Poster",
         category: "school-posters",
-        description: "Add a short description of this 2024 school poster.",
+        description: "An official 2024 enrollment announcement advisory poster for the school's I.T department.",
+        image: "/pictures/creative-and-multimedia/posters/official-enrollment-announcement-advisory-poster.webp",
         folder: "pictures/creative-and-multimedia/posters/",
+        kind: "image",
+    },
+    {
+        id: "poster-03",
+        title: "Teachers' Day Poster",
+        category: "school-posters",
+        description: "An official 2024 Teachers' Day poster dedicated to the school's I.T department instructors.",
+        image: "/pictures/creative-and-multimedia/posters/teachers-day-poster.webp",
+        folder: "pictures/creative-and-multimedia/posters/",
+        kind: "image",
+    },
+    {
+        id: "poster-04",
+        title: "Anniversary Party Announcement Poster",
+        category: "school-posters",
+        description: "An official 2024 anniversary party announcement poster for the school's I.T department.",
+        image: "/pictures/creative-and-multimedia/posters/anniversary-party-announcement-poster.webp",
+        folder: "pictures/creative-and-multimedia/posters/akwe/",
         kind: "image",
     },
     {
@@ -281,29 +310,37 @@ const creativeWorks: CreativeWork[] = [
     },
     {
         id: "commission-01",
-        title: "Commission 01",
+        title: "The Showman",
         category: "commissions",
-        description: "Add a short description of this 2024 commissioned artwork.",
-        folder: "pictures/creative-and-multimedia/commissions/",
+        description: "A 2024 commissioned artwork behind the grand political spectacle of the Philippine presidential election, featuring a caricature of the current president.",
+        folder: "pictures/creative-and-multimedia/commissions/The Showman.webp",
         kind: "image",
     },
     {
         id: "commission-02",
-        title: "Commission 02",
+        title: "The Trendsetters",
         category: "commissions",
-        description: "Add a short description of this 2024 commissioned artwork.",
-        folder: "pictures/creative-and-multimedia/commissions/",
+        description: "A commissioned mixed-media digital collage examining the cultural influence, consumer habits, and aspirations of the modern Filipino middle class.",
+        folder: "pictures/creative-and-multimedia/commissions/The Trendsetters.webp",
         kind: "image",
     },
     {
-        id: "school-movie-intro",
-        title: "School Movie Project — Intro",
+        id: "commission-03",
+        title: "The Last Page of July",
+        category: "commissions",
+        description: "Designed as a commisioned personal outlet after a breakup, this piece repurposes a July 2024 calendar to immortalize cherished milestones and the bittersweet reality of holding on after letting go.",
+        folder: "pictures/creative-and-multimedia/commissions/The Last Page of July.webp",
+        kind: "image",
+    },
+    {
+        id: "school-movie-full",
+        title: "School Movie Project",
         category: "reels-videos",
-        description: "A short intro preview of the 2024 school movie project.",
+        description: "Watch the full 2024 school movie project.",
         folder: "pictures/creative-and-multimedia/videos/",
         kind: "video",
-        videoSource: SCHOOL_MOVIE_INTRO_YOUTUBE_URL,
-        introEndSeconds: INTRO_END_SECONDS,
+        videoSource: SCHOOL_MOVIE_YOUTUBE_EMBED_URL,
+        aspectRatio: 16 / 9,
     },
     {
         id: "logo-branding-01",
@@ -343,6 +380,70 @@ const creativeWorks: CreativeWork[] = [
     },
 
 ]
+
+function CreativeWorkCard({
+    work,
+    onOpen,
+}: {
+    work: CreativeWork
+    onOpen: (work: CreativeWork, aspectRatio: number) => void
+}) {
+    const [aspectRatio, setAspectRatio] = useState(() => getCreativeAspectRatio(work))
+    const thumbnail = getCreativeThumbnail(work)
+    const updateAspectRatio = (width: number, height: number) => {
+        if (width > 0 && height > 0) setAspectRatio(width / height)
+    }
+
+    return (
+        <article className="creative-card" data-category={work.category}>
+            <button
+                type="button"
+                className="creative-card-media creative-card-preview"
+                style={{ aspectRatio }}
+                onClick={() => onOpen(work, aspectRatio)}
+                aria-label={`View ${work.title}, ${creativeCategoryLabels[work.category]}, 2024`}
+            >
+                {thumbnail ? (
+                    <Image
+                        src={thumbnail}
+                        alt={work.title}
+                        fill
+                        loading="lazy"
+                        className="creative-card-image"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        onLoad={(event) =>
+                            updateAspectRatio(
+                                event.currentTarget.naturalWidth,
+                                event.currentTarget.naturalHeight,
+                            )
+                        }
+                    />
+                ) : (
+                    <span className="creative-placeholder">
+                        {work.kind === "video" ? (
+                            <Play size={38} aria-hidden="true" />
+                        ) : (
+                            <ImageIcon size={38} aria-hidden="true" />
+                        )}
+                        <span>
+                            {work.kind === "video" ? "Video preview" : "Artwork preview"}
+                        </span>
+                        <code>{work.folder}</code>
+                    </span>
+                )}
+            </button>
+
+            <div className="creative-card-content">
+                <div className="creative-card-meta">
+                    <span className="creative-badge">{creativeCategoryLabels[work.category]}</span>
+                    <span className="creative-year">2024</span>
+                </div>
+                <h3 className="creative-card-title">{work.title}</h3>
+                <p className="creative-card-description">{work.description}</p>
+            </div>
+        </article>
+    )
+}
 
 function ProjectCard({ project }: { project: Project }) {
     return (
@@ -430,6 +531,7 @@ export function Projects() {
     const [activeFilter, setActiveFilter] = useState<CreativeFilter>("all")
     const [selectedWork, setSelectedWork] = useState<CreativeWork | null>(null)
     const [selectedImageIndex, setSelectedImageIndex] = useState(0)
+    const [selectedModalSize, setSelectedModalSize] = useState({ width: 0, height: 0 })
     const filterTimeout = useRef<number | null>(null)
 
     useEffect(() => {
@@ -447,11 +549,23 @@ export function Projects() {
         const closeOnEscape = (event: KeyboardEvent) => {
             if (event.key === "Escape") setSelectedWork(null)
         }
+        const resizeModal = () => {
+            setSelectedModalSize((size) => {
+                if (size.width <= 0 || size.height <= 0) return size
+                const aspectRatio = size.width / size.height
+                const maxWidth = Math.min(window.innerWidth * 0.92, 1100)
+                const maxHeight = Math.min(window.innerHeight * 0.84, 850)
+                const width = Math.min(maxWidth, maxHeight * aspectRatio)
+                return { width, height: width / aspectRatio }
+            })
+        }
         window.addEventListener("keydown", closeOnEscape)
+        window.addEventListener("resize", resizeModal)
 
         return () => {
             document.body.style.overflow = previousOverflow
             window.removeEventListener("keydown", closeOnEscape)
+            window.removeEventListener("resize", resizeModal)
         }
     }, [selectedWork])
 
@@ -479,9 +593,21 @@ export function Projects() {
             filterTimeout.current = null
         }, 120)
     }
-    const openCreativeWork = (work: CreativeWork) => {
+    const openCreativeWork = (work: CreativeWork, aspectRatio: number) => {
+        const maxWidth = Math.min(window.innerWidth * 0.92, 1100)
+        const maxHeight = Math.min(window.innerHeight * 0.84, 850)
+        const width = Math.min(maxWidth, maxHeight * aspectRatio)
         setSelectedImageIndex(0)
+        setSelectedModalSize({ width, height: width / aspectRatio })
         setSelectedWork(work)
+    }
+    const updateSelectedAspectRatio = (width: number, height: number) => {
+        if (width <= 0 || height <= 0) return
+        const aspectRatio = width / height
+        const maxWidth = Math.min(window.innerWidth * 0.92, 1100)
+        const maxHeight = Math.min(window.innerHeight * 0.84, 850)
+        const modalWidth = Math.min(maxWidth, maxHeight * aspectRatio)
+        setSelectedModalSize({ width: modalWidth, height: modalWidth / aspectRatio })
     }
 
     const selectedImages =
@@ -491,8 +617,6 @@ export function Projects() {
         selectedWork?.kind === "video" ? getVideoSource(selectedWork) : undefined
     const selectedVideoCaptionsSource =
         selectedWork?.kind === "video" ? getVideoCaptionsSource(selectedWork) : undefined
-    const selectedVideoIntroEndSeconds =
-        selectedWork?.kind === "video" ? selectedWork.introEndSeconds : undefined
     const isYoutubeEmbed =
         selectedVideoSource?.includes("youtube.com/embed/") ||
         selectedVideoSource?.includes("youtube-nocookie.com/embed/")
@@ -576,60 +700,14 @@ export function Projects() {
                             ))}
                         </div>
 
-                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                            {filteredWorks.map((work) => {
-                                const thumbnail = getCreativeThumbnail(work)
-
-                                return (
-                                    <button
-                                        key={work.id}
-                                        type="button"
-                                        className="creative-card group"
-                                        data-category={work.category}
-                                        onClick={() => openCreativeWork(work)}
-                                        aria-label={`View ${work.title}, ${creativeCategoryLabels[work.category]}, 2024`}
-                                    >
-                                        <div className="creative-card-art">
-                                            {thumbnail ? (
-                                                <Image
-                                                    src={thumbnail}
-                                                    alt={work.title}
-                                                    fill
-                                                    loading="lazy"
-                                                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                                />
-                                            ) : (
-                                                <div className="creative-placeholder">
-                                                    {work.kind === "video" ? (
-                                                        <Play size={38} aria-hidden="true" />
-                                                    ) : (
-                                                        <ImageIcon size={38} aria-hidden="true" />
-                                                    )}
-                                                    <span>
-                                                        {work.kind === "video" ? "Add a video or thumbnail" : "Drop artwork in"}
-                                                    </span>
-                                                    <code>{work.folder}</code>
-                                                </div>
-                                            )}
-                                            <div className="creative-card-overlay">
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <span className="creative-badge">
-                                                        {creativeCategoryLabels[work.category]}
-                                                    </span>
-                                                    <span className="creative-year">2024</span>
-                                                </div>
-                                                <div className="mt-auto">
-                                                    <h3 className="text-xl font-semibold text-white">{work.title}</h3>
-                                                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-gray-200">
-                                                        {work.description}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </button>
-                                )
-                            })}
+                        <div className="creative-gallery">
+                            {filteredWorks.map((work) => (
+                                <CreativeWorkCard
+                                    key={work.id}
+                                    work={work}
+                                    onOpen={openCreativeWork}
+                                />
+                            ))}
                         </div>
                     </div>
                 )}
@@ -643,10 +721,14 @@ export function Projects() {
                             aria-label="Close preview"
                         />
                         <section
-                            className={`creative-modal-panel${selectedWork.kind === "video" ? " is-video" : ""}`}
+                            className="creative-modal-panel"
                             role="dialog"
                             aria-modal="true"
                             aria-label={selectedWork.title}
+                            style={{
+                                width: `${selectedModalSize.width}px`,
+                                height: `${selectedModalSize.height}px`,
+                            }}
                         >
                             <button
                                 type="button"
@@ -666,32 +748,29 @@ export function Projects() {
                                     referrerPolicy="strict-origin-when-cross-origin"
                                     allowFullScreen
                                 />
-                            ) : selectedWork.kind === "video" &&
-                                selectedVideoSource &&
-                                selectedVideoCaptionsSource ? (
+                            ) : selectedWork.kind === "video" && selectedVideoSource ? (
                                 <video
                                     className="creative-video-frame"
                                     src={selectedVideoSource}
                                     poster={selectedWork.thumbnail ?? undefined}
                                     controls
                                     autoPlay
-                                    onTimeUpdate={(event) => {
-                                        if (
-                                            selectedVideoIntroEndSeconds &&
-                                            event.currentTarget.currentTime >= selectedVideoIntroEndSeconds
-                                        ) {
-                                            event.currentTarget.pause()
-                                            event.currentTarget.currentTime = 0
-                                        }
-                                    }}
+                                    onLoadedMetadata={(event) =>
+                                        updateSelectedAspectRatio(
+                                            event.currentTarget.videoWidth,
+                                            event.currentTarget.videoHeight,
+                                        )
+                                    }
                                 >
-                                    <track
-                                        kind="captions"
-                                        src={selectedVideoCaptionsSource}
-                                        srcLang="en"
-                                        label="English captions"
-                                        default
-                                    />
+                                    {selectedVideoCaptionsSource && (
+                                        <track
+                                            kind="captions"
+                                            src={selectedVideoCaptionsSource}
+                                            srcLang="en"
+                                            label="English captions"
+                                            default
+                                        />
+                                    )}
                                 </video>
                             ) : selectedWork.kind === "image" && selectedImages.length > 0 && selectedImage ? (
                                 <>
@@ -701,6 +780,12 @@ export function Projects() {
                                         fill
                                         sizes="90vw"
                                         className="object-contain"
+                                        onLoad={(event) =>
+                                            updateSelectedAspectRatio(
+                                                event.currentTarget.naturalWidth,
+                                                event.currentTarget.naturalHeight,
+                                            )
+                                        }
                                     />
                                     {selectedImages.length > 1 && (
                                         <>
