@@ -167,9 +167,9 @@ export function About() {
                 <div className="bg-gray-900/40 border-2 border-orange-400 rounded-3xl p-6 lg:p-8">
                     <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-6 items-start">
                         {/* Left - Lanyard (1 Column) */}
-                        <div className="flex justify-center items-center h-full min-h-96">
-                            <div className="w-full h-96 lg:h-full">
-                                <Lanyard position={[0, 0, 18]} fov={13} />
+                        <div className="flex justify-center self-start lg:sticky lg:top-24">
+                            <div className="h-[400px] w-full max-w-[360px] sm:h-[440px] lg:h-[480px]">
+                                <Lanyard position={[2, 1, 21]} fov={22} />
                             </div>
                         </div>
 
