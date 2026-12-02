@@ -283,10 +283,10 @@ const creativeWorks: CreativeWork[] = [
     },
     {
         id: "poster-04",
-        title: "Anniversary Party Announcement Poster",
+        title: "Acquaintance Party Announcement Poster",
         category: "school-posters",
-        description: "An official 2024 anniversary party announcement poster for the school's I.T department.",
-        image: "/pictures/creative-and-multimedia/posters/anniversary-party-announcement-poster.webp",
+        description: "An official 2024 acquaintance party announcement poster for the school's I.T department.",
+        image: "/pictures/creative-and-multimedia/posters/acquaintance-party-announcement-poster.webp",
         folder: "pictures/creative-and-multimedia/posters/akwe/",
         kind: "image",
     },
@@ -313,7 +313,8 @@ const creativeWorks: CreativeWork[] = [
         title: "The Showman",
         category: "commissions",
         description: "A 2024 commissioned artwork behind the grand political spectacle of the Philippine presidential election, featuring a caricature of the current president.",
-        folder: "pictures/creative-and-multimedia/commissions/The Showman.webp",
+        image: "/pictures/creative-and-multimedia/commissions/The Showman.webp",
+        folder: "pictures/creative-and-multimedia/commissions",
         kind: "image",
     },
     {
@@ -321,7 +322,8 @@ const creativeWorks: CreativeWork[] = [
         title: "The Trendsetters",
         category: "commissions",
         description: "A commissioned mixed-media digital collage examining the cultural influence, consumer habits, and aspirations of the modern Filipino middle class.",
-        folder: "pictures/creative-and-multimedia/commissions/The Trendsetters.webp",
+        image: "/pictures/creative-and-multimedia/commissions/The Trendsetters.webp",
+        folder: "pictures/creative-and-multimedia/commissions",
         kind: "image",
     },
     {
@@ -329,7 +331,8 @@ const creativeWorks: CreativeWork[] = [
         title: "The Last Page of July",
         category: "commissions",
         description: "Designed as a commisioned personal outlet after a breakup, this piece repurposes a July 2024 calendar to immortalize cherished milestones and the bittersweet reality of holding on after letting go.",
-        folder: "pictures/creative-and-multimedia/commissions/The Last Page of July.webp",
+        image: "/pictures/creative-and-multimedia/commissions/The Last Page of July.webp",
+        folder: "pictures/creative-and-multimedia/commissions",
         kind: "image",
     },
     {
