@@ -158,7 +158,8 @@ type CreativeCategory =
     | "School Pubmats"
     | "Tarpaulin Designs"
     | "Commissions"
-    | "Video"
+    | "Logos & Branding"
+    | "Reels & Videos"
 
 interface CreativeWork {
     id: string
