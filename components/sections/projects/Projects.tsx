@@ -165,8 +165,8 @@ const SCHOOL_MOVIE_INTRO_YOUTUBE_URL = SCHOOL_MOVIE_YOUTUBE_VIDEO_ID
 
 const creativeFilters = [
     { id: "all", label: "All" },
-    { id: "school-pubmats", label: "School Pubmats" },
-    { id: "tarpaulin-designs", label: "Tarpaulin Designs" },
+    { id: "school-posters", label: "School Posters" },
+    { id: "banner-designs", label: "Banner Designs" },
     { id: "commissions", label: "Commissions" },
     { id: "logos-branding", label: "Logos & Branding" },
     { id: "reels-videos", label: "Reels & Videos" },
@@ -176,8 +176,8 @@ type CreativeFilter = (typeof creativeFilters)[number]["id"]
 type CreativeCategory = Exclude<CreativeFilter, "all">
 
 const creativeCategoryLabels: Record<CreativeCategory, string> = {
-    "school-pubmats": "School Pubmats",
-    "tarpaulin-designs": "Tarpaulin Designs",
+    "school-posters": "School Posters",
+    "banner-designs": "Banner Designs",
     commissions: "Commissions",
     "logos-branding": "Logos & Branding",
     "reels-videos": "Reels & Videos",
@@ -210,8 +210,8 @@ type CreativeWork = CreativeImageWork | CreativeVideoWork
 function getCreativeImages(work: CreativeImageWork): string[] {
     const images = Array.isArray(work.images)
         ? work.images
-              .map((image) => (typeof image === "string" ? image.trim() : ""))
-              .filter((image): image is string => image.length > 0)
+            .map((image) => (typeof image === "string" ? image.trim() : ""))
+            .filter((image): image is string => image.length > 0)
         : []
 
     if (images.length > 0) return images
@@ -246,35 +246,37 @@ function getVideoCaptionsSource(work: CreativeVideoWork): string | undefined {
 // Add artwork under public/pictures/creative-and-multimedia/ and set image to its /pictures/... URL.
 const creativeWorks: CreativeWork[] = [
     {
-        id: "pubmat-01",
-        title: "School Pubmat 01",
-        category: "school-pubmats",
-        description: "Add a short description of this 2024 school publication design.",
-        folder: "pictures/creative-and-multimedia/pubmats/",
+        id: "poster-01",
+        title: "School Poster 01",
+        category: "school-posters",
+        description: "Add a short description of this 2024 school poster.",
+        folder: "pictures/creative-and-multimedia/posters/",
         kind: "image",
     },
     {
-        id: "pubmat-02",
-        title: "School Pubmat 02",
-        category: "school-pubmats",
-        description: "Add a short description of this 2024 school publication design.",
-        folder: "pictures/creative-and-multimedia/pubmats/",
+        id: "poster-02",
+        title: "School Poster 02",
+        category: "school-posters",
+        description: "Add a short description of this 2024 school poster.",
+        folder: "pictures/creative-and-multimedia/posters/",
         kind: "image",
     },
     {
-        id: "tarpaulin-01",
-        title: "Tarpaulin Design 01",
-        category: "tarpaulin-designs",
-        description: "Add a short description of this 2024 institutional tarpaulin.",
-        folder: "pictures/creative-and-multimedia/tarpaulins/",
+        id: "banner-01",
+        title: "ACC Physical Education Olympics Banner (PELympics 2024)",
+        category: "banner-designs",
+        description: "An official 2024 event banner for the ACC Physical Education Olympics (PELympics 2024), requested by the school's P.E. instructors.",
+        image: "/pictures/creative-and-multimedia/banners/pelympics-banner.webp",
+        folder: "pictures/creative-and-multimedia/banners/",
         kind: "image",
     },
     {
-        id: "tarpaulin-02",
-        title: "Tarpaulin Design 02",
-        category: "tarpaulin-designs",
-        description: "Add a short description of this 2024 institutional tarpaulin.",
-        folder: "pictures/creative-and-multimedia/tarpaulins/",
+        id: "banner-02",
+        title: "ACC Welcome Banner",
+        category: "banner-designs",
+        description: "An official 2024 welcome banner commissioned by the school's Rector President.",
+        image: "/pictures/creative-and-multimedia/banners/acc-banner.webp",
+        folder: "pictures/creative-and-multimedia/banners/",
         kind: "image",
     },
     {
@@ -305,12 +307,41 @@ const creativeWorks: CreativeWork[] = [
     },
     {
         id: "logo-branding-01",
-        title: "Logo & Branding 01",
+        title: "Cheegs.",
         category: "logos-branding",
-        description: "Add a short description of this logo or branding project.",
+        description: "A logo and branding for a group project in marketing.",
+        image: "/pictures/creative-and-multimedia/logos-branding/Cheegs Logo.png",
         folder: "pictures/creative-and-multimedia/logos-branding/",
         kind: "image",
     },
+    {
+        id: "logo-branding-02",
+        title: "Hogwatch",
+        category: "logos-branding",
+        description: "A logo and branding for a school project start-up.",
+        image: "/pictures/creative-and-multimedia/logos-branding/Hogwatch Logo.png",
+        folder: "pictures/creative-and-multimedia/logos-branding/",
+        kind: "image",
+    },
+    {
+        id: "logo-branding-03",
+        title: "TuskForce",
+        category: "logos-branding",
+        description: "A logo and branding for a school project start-up.",
+        image: "/pictures/creative-and-multimedia/logos-branding/TuskForce Logo.png",
+        folder: "pictures/creative-and-multimedia/logos-branding/",
+        kind: "image",
+    },
+    {
+        id: "logo-branding-04",
+        title: "Departmental Student Government of Faculty of Information and Communication Technology (DSG-FICT)",
+        category: "logos-branding",
+        description: "A logo and branding for a school project start-up.",
+        image: "/pictures/creative-and-multimedia/logos-branding/DSG Logo.png",
+        folder: "pictures/creative-and-multimedia/logos-branding/",
+        kind: "image",
+    },
+
 ]
 
 function ProjectCard({ project }: { project: Project }) {
@@ -636,8 +667,8 @@ export function Projects() {
                                     allowFullScreen
                                 />
                             ) : selectedWork.kind === "video" &&
-                              selectedVideoSource &&
-                              selectedVideoCaptionsSource ? (
+                                selectedVideoSource &&
+                                selectedVideoCaptionsSource ? (
                                 <video
                                     className="creative-video-frame"
                                     src={selectedVideoSource}

@@ -41,7 +41,7 @@ const milestones: {
         type: 'Creative & Design Experience',
         title: 'Multimedia & Graphic Designer',
         location: 'Aklan Catholic College',
-        detail: 'Created official tarpaulin layouts commissioned by the Office of the Rector President, designed custom digital caricatures and creative composites for institutional clergy programs, produced departmental publication materials (pubmats) for the ICT Department, and designed the official Departmental Student Government logo.',
+        detail: 'Created official banner designs commissioned by the Office of the Rector President, designed custom digital caricatures and creative composites for institutional clergy programs, produced departmental posters for the ICT Department, and designed the official Departmental Student Government logo.',
         dates: 'May 2024 – November 2024'
     }
 ]
